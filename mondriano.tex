@@ -9,12 +9,23 @@ StartPage ;
       % bounding box
       path p; p := (0,0)--(0,height)--(width,height)--(width,0)--cycle;
       draw p;
-      % split
-      % ...
+      % split: full-length lines at random positions and random widths
+      numeric pos, w ;
+      for i = 1 upto 5 :
+        pos := uniformdeviate width ;
+        w := 4pt + uniformdeviate 12pt ;
+        draw (pos,0)--(pos,height) withpen pensquare scaled w ;
+      endfor ;
+      for i = 1 upto 4 :
+        pos := uniformdeviate height ;
+        w := 4pt + uniformdeviate 12pt ;
+        draw (0,pos)--(width,pos) withpen pensquare scaled w ;
+      endfor ;
       % fill
       % ...
 StopPage ;
 \stopMPpage
 
+Test
 \stop
 
