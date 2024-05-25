@@ -2,30 +2,61 @@
 \setupcolors[state=start]
 \setvariables[mondriano][vlines=6,hlines=7]
 
+% Mondrian, Composition A
+\definecolor[mondriano:blue]  [r=.16,g=.19,b=.48]
+\definecolor[mondriano:gray]  [r=.64,g=.64,b=.65]
+\definecolor[mondriano:red]   [r=.79,g=.19,b=.10]
+\definecolor[mondriano:yellow][r=.91,g=.74,b=.06]
+
 \start
 \startMPpage
 StartPage ;
       width := PaperWidth ; height := PaperHeight ; unit := cm ;
       drawoptions(withpen pencircle scaled 5pt withcolor black) ;
+      % insertion sort of a[1..n]
+      numeric sorttmp ;
+      def sortpositions (suffix a) (expr n) =
+        for i = 2 upto n :
+          for j = i downto 2 :
+            exitif a[j-1] <= a[j] ;
+            sorttmp := a[j] ; a[j] := a[j-1] ; a[j-1] := sorttmp ;
+          endfor ;
+        endfor ;
+      enddef ;
+      % split: random line positions, sorted, with the page edges at both ends
+      numeric vlines, hlines, xs[], ys[], w ;
+      vlines := \getvariable{mondriano}{vlines} ;
+      hlines := \getvariable{mondriano}{hlines} ;
+      for i = 1 upto vlines : xs[i] := uniformdeviate width ; endfor ;
+      for i = 1 upto hlines : ys[i] := uniformdeviate height ; endfor ;
+      sortpositions(xs, vlines) ;
+      sortpositions(ys, hlines) ;
+      xs[0] := 0 ; xs[vlines+1] := width ;
+      ys[0] := 0 ; ys[hlines+1] := height ;
+      % fill each cell with a random color
+      color palette[] ;
+      palette[0] := \MPcolor{mondriano:blue} ;
+      palette[1] := \MPcolor{mondriano:gray} ;
+      palette[2] := \MPcolor{mondriano:red} ;
+      palette[3] := \MPcolor{mondriano:yellow} ;
+      for i = 0 upto vlines :
+        for j = 0 upto hlines :
+          fill (xs[i],ys[j])--(xs[i+1],ys[j])--(xs[i+1],ys[j+1])--(xs[i],ys[j+1])--cycle
+            withcolor palette[floor uniformdeviate 4] ;
+        endfor ;
+      endfor ;
+      % lines with random widths, drawn over the fills
+      for i = 1 upto vlines :
+        w := 4pt + uniformdeviate 12pt ;
+        draw (xs[i],0)--(xs[i],height) withpen pensquare scaled w ;
+      endfor ;
+      for i = 1 upto hlines :
+        w := 4pt + uniformdeviate 12pt ;
+        draw (0,ys[i])--(width,ys[i]) withpen pensquare scaled w ;
+      endfor ;
       % bounding box
       path p; p := (0,0)--(0,height)--(width,height)--(width,0)--cycle;
       draw p;
-      % split: full-length lines at random positions and random widths
-      numeric vlines, hlines, pos, w ;
-      vlines := \getvariable{mondriano}{vlines} ;
-      hlines := \getvariable{mondriano}{hlines} ;
-      for i = 1 upto vlines :
-        pos := uniformdeviate width ;
-        w := 4pt + uniformdeviate 12pt ;
-        draw (pos,0)--(pos,height) withpen pensquare scaled w ;
-      endfor ;
-      for i = 1 upto hlines :
-        pos := uniformdeviate height ;
-        w := 4pt + uniformdeviate 12pt ;
-        draw (0,pos)--(width,pos) withpen pensquare scaled w ;
-      endfor ;
-      % fill
-      % ...
 StopPage ;
 \stopMPpage
 
