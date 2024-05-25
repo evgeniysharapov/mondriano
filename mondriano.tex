@@ -1,5 +1,6 @@
 \setuppapersize[A4,landscape]
 \setupcolors[state=start]
+\setvariables[mondriano][vlines=6,hlines=7]
 
 \start
 \startMPpage
@@ -10,13 +11,15 @@ StartPage ;
       path p; p := (0,0)--(0,height)--(width,height)--(width,0)--cycle;
       draw p;
       % split: full-length lines at random positions and random widths
-      numeric pos, w ;
-      for i = 1 upto 5 :
+      numeric vlines, hlines, pos, w ;
+      vlines := \getvariable{mondriano}{vlines} ;
+      hlines := \getvariable{mondriano}{hlines} ;
+      for i = 1 upto vlines :
         pos := uniformdeviate width ;
         w := 4pt + uniformdeviate 12pt ;
         draw (pos,0)--(pos,height) withpen pensquare scaled w ;
       endfor ;
-      for i = 1 upto 4 :
+      for i = 1 upto hlines :
         pos := uniformdeviate height ;
         w := 4pt + uniformdeviate 12pt ;
         draw (0,pos)--(width,pos) withpen pensquare scaled w ;
