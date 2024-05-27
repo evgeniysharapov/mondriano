@@ -36,13 +36,15 @@ StartPage ;
       % fill each cell with a random color
       color palette[] ;
       palette[0] := \MPcolor{mondriano:blue} ;
-      palette[1] := \MPcolor{mondriano:gray} ;
-      palette[2] := \MPcolor{mondriano:red} ;
-      palette[3] := \MPcolor{mondriano:yellow} ;
+      palette[1] := white ;
+      palette[2] := \MPcolor{mondriano:gray} ;
+      palette[3] := \MPcolor{mondriano:red} ;
+      palette[4] := \MPcolor{mondriano:yellow} ;
+      % palette[5] := white ;
       for i = 0 upto vlines :
         for j = 0 upto hlines :
           fill (xs[i],ys[j])--(xs[i+1],ys[j])--(xs[i+1],ys[j+1])--(xs[i],ys[j+1])--cycle
-            withcolor palette[floor uniformdeviate 4] ;
+            withcolor palette[floor uniformdeviate 5] ;
         endfor ;
       endfor ;
       % lines with random widths, drawn over the fills
@@ -63,3 +65,8 @@ StopPage ;
 Test
 \stop
 
+
+%%% Local Variables:
+%%% mode: plain-TeX
+%%% TeX-master: t
+%%% End:
