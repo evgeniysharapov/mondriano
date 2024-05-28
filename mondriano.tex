@@ -24,13 +24,20 @@ StartPage ;
         endfor ;
       enddef ;
       % split: random line positions, sorted, with the page edges at both ends
-      numeric vlines, hlines, xs[], ys[], w ;
+      numeric vlines, hlines, xs[], ys[], w, mingap, xgap, ygap ;
       vlines := \getvariable{mondriano}{vlines} ;
       hlines := \getvariable{mondriano}{hlines} ;
-      for i = 1 upto vlines : xs[i] := uniformdeviate width ; endfor ;
-      for i = 1 upto hlines : ys[i] := uniformdeviate height ; endfor ;
+      % lines stay at least mingap of the page size apart and from the edges:
+      % pick positions in the space left after all gaps, sort, then shift
+      % line i by i gaps
+      mingap := 0.05 ;
+      xgap := mingap * width ; ygap := mingap * height ;
+      for i = 1 upto vlines : xs[i] := uniformdeviate (width - (vlines+1)*xgap) ; endfor ;
+      for i = 1 upto hlines : ys[i] := uniformdeviate (height - (hlines+1)*ygap) ; endfor ;
       sortpositions(xs, vlines) ;
       sortpositions(ys, hlines) ;
+      for i = 1 upto vlines : xs[i] := xs[i] + i*xgap ; endfor ;
+      for i = 1 upto hlines : ys[i] := ys[i] + i*ygap ; endfor ;
       xs[0] := 0 ; xs[vlines+1] := width ;
       ys[0] := 0 ; ys[hlines+1] := height ;
       % fill each cell with a random color
