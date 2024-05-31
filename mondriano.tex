@@ -1,6 +1,6 @@
 \setuppapersize[A4,landscape]
 \setupcolors[state=start]
-\setvariables[mondriano][vlines=6,hlines=7]
+\setvariables[mondriano][vlines=6,hlines=7,merges=20]
 
 % Mondrian, Composition A
 \definecolor[mondriano:blue]  [r=.16,g=.19,b=.48]
@@ -40,7 +40,47 @@ StartPage ;
       for i = 1 upto hlines : ys[i] := ys[i] + i*ygap ; endfor ;
       xs[0] := 0 ; xs[vlines+1] := width ;
       ys[0] := 0 ; ys[hlines+1] := height ;
-      % fill each cell with a random color
+      % regions: every cell (i,j) starts as a region of its own; a region
+      % is a rectangle of cells from column rleft to rright and from row
+      % rbottom to rtop
+      numeric merges, reg[][], rleft[], rright[], rbottom[], rtop[], a, b, k, cj, ci ;
+      merges := \getvariable{mondriano}{merges} ;
+      for i = 0 upto vlines :
+        for j = 0 upto hlines :
+          k := i*(hlines+1) + j ;
+          reg[i][j] := k ;
+          rleft[k] := i ; rright[k] := i ; rbottom[k] := j ; rtop[k] := j ;
+        endfor ;
+      endfor ;
+      def mergeregions (expr ra, rb) =
+        for i = rleft[rb] upto rright[rb] :
+          for j = rbottom[rb] upto rtop[rb] : reg[i][j] := ra ; endfor ;
+        endfor ;
+        rleft[ra] := min(rleft[ra], rleft[rb]) ;
+        rright[ra] := max(rright[ra], rright[rb]) ;
+        rbottom[ra] := min(rbottom[ra], rbottom[rb]) ;
+        rtop[ra] := max(rtop[ra], rtop[rb]) ;
+      enddef ;
+      % remove segments: pick a random cell and its region, then merge it
+      % with the region on its right or above, but only when both share a
+      % full edge, so every region stays a rectangle
+      for n = 1 upto merges :
+        ci := floor uniformdeviate (vlines+1) ;
+        cj := floor uniformdeviate (hlines+1) ;
+        a := reg[ci][cj] ;
+        if uniformdeviate 1 < 0.5 :
+          if rright[a] < vlines :
+            b := reg[rright[a]+1][cj] ;
+            if (rbottom[a] = rbottom[b]) and (rtop[a] = rtop[b]) : mergeregions(a, b) ; fi ;
+          fi ;
+        else :
+          if rtop[a] < hlines :
+            b := reg[ci][rtop[a]+1] ;
+            if (rleft[a] = rleft[b]) and (rright[a] = rright[b]) : mergeregions(a, b) ; fi ;
+          fi ;
+        fi ;
+      endfor ;
+      % fill each region with a random color
       color palette[] ;
       palette[0] := \MPcolor{mondriano:blue} ;
       palette[1] := white ;
@@ -50,18 +90,33 @@ StartPage ;
       % palette[5] := white ;
       for i = 0 upto vlines :
         for j = 0 upto hlines :
-          fill (xs[i],ys[j])--(xs[i+1],ys[j])--(xs[i+1],ys[j+1])--(xs[i],ys[j+1])--cycle
-            withcolor palette[floor uniformdeviate 5] ;
+          k := reg[i][j] ;
+          if (rleft[k] = i) and (rbottom[k] = j) :
+            fill (xs[i],ys[j])--(xs[rright[k]+1],ys[j])
+              --(xs[rright[k]+1],ys[rtop[k]+1])--(xs[i],ys[rtop[k]+1])--cycle
+              withcolor palette[floor uniformdeviate 5] ;
+          fi ;
         endfor ;
       endfor ;
-      % lines with random widths, drawn over the fills
+      % lines with random widths, drawn over the fills; draw only the
+      % segments between two different regions; butt ends stop a segment
+      % at the center of the line it meets, so no end sticks out past it
+      linecap := butt ;
       for i = 1 upto vlines :
         w := 4pt + uniformdeviate 12pt ;
-        draw (xs[i],0)--(xs[i],height) withpen pensquare scaled w ;
+        for j = 0 upto hlines :
+          if reg[i-1][j] <> reg[i][j] :
+            draw (xs[i],ys[j])--(xs[i],ys[j+1]) withpen pencircle scaled w ;
+          fi ;
+        endfor ;
       endfor ;
-      for i = 1 upto hlines :
+      for j = 1 upto hlines :
         w := 4pt + uniformdeviate 12pt ;
-        draw (0,ys[i])--(width,ys[i]) withpen pensquare scaled w ;
+        for i = 0 upto vlines :
+          if reg[i][j-1] <> reg[i][j] :
+            draw (xs[i],ys[j])--(xs[i+1],ys[j]) withpen pencircle scaled w ;
+          fi ;
+        endfor ;
       endfor ;
       % bounding box
       path p; p := (0,0)--(0,height)--(width,height)--(width,0)--cycle;
