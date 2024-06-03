@@ -4,6 +4,8 @@ Piet Mondrian was a [Dutch abstract painter](https://www.theartstory.org/artist/
 
 ![Composition with Large Red Plane, Yellow, Black, Gray and Blue](https://www.theartstory.org/images20/works/mondrian_piet_4.jpg "Composition with Large Red Plane, Yellow, Black, Gray and Blue")
 
+Another famous work is [Composition A](https://artsandculture.google.com/asset/NAERSD29ILbwSQ) (1919-1920), in the Galleria Nazionale d'Arte Moderna in Rome.
+
 This project generates images in his style with [ConTeXt](https://wiki.contextgarden.net/Main_Page) and MetaPost.
 
 # Generating Images
@@ -34,7 +36,7 @@ The preamble of `mondriano.tex` sets the page and the image:
 - `hlines`: the number of horizontal lines.
 - `merges`: the number of merge attempts. An attempt that cannot merge does nothing.
 
-The colors come from Mondrian's Composition A (1923):
+The colors come from Mondrian's Composition A:
 
 ```tex
 \definecolor[mondriano:blue]  [r=.16,g=.19,b=.48]
